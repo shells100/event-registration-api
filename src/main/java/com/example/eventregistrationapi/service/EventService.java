@@ -1,5 +1,6 @@
 package com.example.eventregistrationapi.service;
 
+import com.example.eventregistrationapi.model.EventCreateRequest;
 import com.example.eventregistrationapi.repository.EventRepository;
 import org.springframework.stereotype.Service;
 import com.example.eventregistrationapi.model.Event;
@@ -10,6 +11,7 @@ import java.util.Optional;
 @Service
 public class EventService {
     private final EventRepository repository;
+    private static int idCounter = 3;
 
     public EventService(EventRepository repository) {
         this.repository = repository;
@@ -19,15 +21,24 @@ public class EventService {
         return repository.save(e);
     }
 
+    public Event addEventWithDTO(EventCreateRequest e) {
+        idCounter++;
+        Event event = Event.Builder.initialize()
+                .id(idCounter)
+                .title(e.title())
+                .location(e.location())
+                .capacity(e.capacity())
+                .build();
+        repository.save(event);
+
+        return event;
+    }
+
     public List<Event> getAllEvents() {
         return repository.getVault();
     }
 
     public Event getEventById(int id) {
-        if (repository.getById(id).isEmpty()) {
-            throw new IllegalStateException("Задача отсутствует в хранилище");
-        }
-
-        return repository.getById(id).get();
+        return repository.getById(id).orElseThrow();
     }
 }
