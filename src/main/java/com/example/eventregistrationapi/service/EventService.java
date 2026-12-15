@@ -20,7 +20,9 @@ public class EventService {
     }
 
     public Event addEvent(EventCreateRequest e) {
-        if (e.title().isBlank()
+        if (e.title() == null
+                || e.location() == null
+                || e.title().isBlank()
                 || e.location().isBlank()
                 || e.capacity() <= 0) {
             throw new InvalidEventException("Переданы некорректные данные мероприятия");
