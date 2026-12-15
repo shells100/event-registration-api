@@ -1,5 +1,7 @@
 package com.example.eventregistrationapi.service;
 
+import com.example.eventregistrationapi.exception.EventNotFoundException;
+import com.example.eventregistrationapi.exception.InvalidEventException;
 import com.example.eventregistrationapi.model.EventCreateRequest;
 import com.example.eventregistrationapi.repository.EventRepository;
 import org.springframework.stereotype.Service;
@@ -17,11 +19,13 @@ public class EventService {
         this.repository = repository;
     }
 
-    public boolean addEvent(Event e) {
-        return repository.save(e);
-    }
+    public Event addEvent(EventCreateRequest e) {
+        if (e.title().isBlank()
+                || e.location().isBlank()
+                || e.capacity() <= 0) {
+            throw new InvalidEventException("Переданы некорректные данные мероприятия");
+        }
 
-    public Event addEventWithDTO(EventCreateRequest e) {
         idCounter++;
         Event event = Event.Builder.initialize()
                 .id(idCounter)
@@ -39,6 +43,10 @@ public class EventService {
     }
 
     public Event getEventById(int id) {
-        return repository.getById(id).orElseThrow();
+        if (repository.getById(id).isEmpty()) {
+            throw new EventNotFoundException("Мероприятие с указанным ID отсутствует");
+        }
+
+        return repository.getById(id).get();
     }
 }

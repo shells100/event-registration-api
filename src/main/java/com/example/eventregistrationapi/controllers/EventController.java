@@ -3,11 +3,10 @@ package com.example.eventregistrationapi.controllers;
 import com.example.eventregistrationapi.model.Event;
 import com.example.eventregistrationapi.model.EventCreateRequest;
 import com.example.eventregistrationapi.service.EventService;
-import org.apache.coyote.Response;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.HttpURLConnection;
 import java.util.List;
 
 @RestController
@@ -22,7 +21,7 @@ public class EventController {
     public ResponseEntity<List<Event>> events() {
         List<Event> list = service.getAllEvents();
 
-        return ResponseEntity.status(HttpURLConnection.HTTP_OK)
+        return ResponseEntity.status(HttpStatus.OK)
                 .header("X-Total-Count", String.valueOf(list.size()))
                 .body(list);
     }
@@ -31,7 +30,7 @@ public class EventController {
     public ResponseEntity<Event> eventById(@PathVariable int id) {
         Event event = service.getEventById(id);
 
-        return ResponseEntity.status(HttpURLConnection.HTTP_OK)
+        return ResponseEntity.status(HttpStatus.OK)
                 .body(event);
     }
 
@@ -39,15 +38,15 @@ public class EventController {
     public ResponseEntity<Integer> eventCount() {
         Integer size = service.getAllEvents().size();
 
-        return ResponseEntity.status(HttpURLConnection.HTTP_OK)
+        return ResponseEntity.status(HttpStatus.OK)
                 .body(size);
     }
 
     @PostMapping("/events")
     public ResponseEntity<Event> createEvent(@RequestBody EventCreateRequest e) {
-        Event event = service.addEventWithDTO(e);
+        Event event = service.addEvent(e);
 
-        return ResponseEntity.status(HttpURLConnection.HTTP_CREATED)
+        return ResponseEntity.status(HttpStatus.CREATED)
                 .header("Location", "/events/" + event.getId())
                 .body(event);
     }
