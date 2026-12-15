@@ -4,7 +4,7 @@ public class Event {
     private final int id;
     private final String title;
     private final String location;
-    private final int capacity;
+    private int capacity;
 
     private Event(Builder builder) {
         this.id = builder.id;
@@ -62,5 +62,11 @@ public class Event {
 
     public int getCapacity() {
         return capacity;
+    }
+
+    public void decrementCapacity() {
+        if (capacity > 0) {
+            capacity--;
+        }
     }
 }
